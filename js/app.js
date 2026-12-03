@@ -22,6 +22,7 @@ import {
 import {
   updateStats,
   renderTransactionsList,
+  renderPagination,
   populateCategoryDropdown
 } from './ui.js';
 
@@ -38,6 +39,9 @@ let filterYear = 'all';
 let filterMonth = 'all';
 let filterWeekOfMonth = 'all';
 let filterDayOfWeek = 'all';
+// Pagination state (active in 'all' mode)
+let currentPage = 1;
+const ITEMS_PER_PAGE = 10;
 
 /**
  * Returns today's date as 'YYYY-MM-DD' string in LOCAL timezone (avoids UTC off-by-one)
@@ -54,6 +58,7 @@ function getLocalDateString(date = new Date()) {
  * Called when switching between weekly/all modes.
  */
 function resetFilters() {
+  currentPage = 1;
   filterSearch = '';
   filterType = 'all';
   filterCategory = 'all';
@@ -70,6 +75,7 @@ function resetFilters() {
  * Reset only the advanced date filter controls and their state.
  */
 function resetDateFilters() {
+  currentPage = 1;
   filterYear = 'all';
   filterMonth = 'all';
   filterWeekOfMonth = 'all';
@@ -223,16 +229,19 @@ function setupEventListeners() {
 
   searchInput.addEventListener('input', (e) => {
     filterSearch = e.target.value.toLowerCase();
+    currentPage = 1;
     renderFilteredTransactions();
   });
 
   typeSelect.addEventListener('change', (e) => {
     filterType = e.target.value;
+    currentPage = 1;
     renderFilteredTransactions();
   });
 
   catSelect.addEventListener('change', (e) => {
     filterCategory = e.target.value;
+    currentPage = 1;
     renderFilteredTransactions();
   });
 
@@ -243,10 +252,10 @@ function setupEventListeners() {
   const daySel = document.getElementById('filterDayOfWeek');
   const btnClearDate = document.getElementById('btnClearDateFilters');
 
-  if (yearSel) yearSel.addEventListener('change', (e) => { filterYear = e.target.value; refreshView(); });
-  if (monthSel) monthSel.addEventListener('change', (e) => { filterMonth = e.target.value; refreshView(); });
-  if (weekSel) weekSel.addEventListener('change', (e) => { filterWeekOfMonth = e.target.value; refreshView(); });
-  if (daySel) daySel.addEventListener('change', (e) => { filterDayOfWeek = e.target.value; refreshView(); });
+  if (yearSel) yearSel.addEventListener('change', (e) => { filterYear = e.target.value; currentPage = 1; refreshView(); });
+  if (monthSel) monthSel.addEventListener('change', (e) => { filterMonth = e.target.value; currentPage = 1; refreshView(); });
+  if (weekSel) weekSel.addEventListener('change', (e) => { filterWeekOfMonth = e.target.value; currentPage = 1; refreshView(); });
+  if (daySel) daySel.addEventListener('change', (e) => { filterDayOfWeek = e.target.value; currentPage = 1; refreshView(); });
   if (btnClearDate) btnClearDate.addEventListener('click', () => { resetDateFilters(); refreshView(); });
 }
 
@@ -373,7 +382,39 @@ function renderFilteredTransactions() {
     return matchesSearch && matchesType && matchesCat;
   });
 
-  renderTransactionsList(filtered, (id) => {
+  let itemsToRender = filtered;
+
+  if (currentMode === 'all') {
+    const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    itemsToRender = filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+    renderPagination({
+      currentPage,
+      totalItems: filtered.length,
+      itemsPerPage: ITEMS_PER_PAGE,
+      onPageChange: (newPage) => {
+        currentPage = newPage;
+        renderFilteredTransactions();
+        const listHeader = document.getElementById('listSectionTitle');
+        if (listHeader) {
+          listHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  } else {
+    renderPagination({
+      currentPage: 1,
+      totalItems: 0,
+      itemsPerPage: ITEMS_PER_PAGE,
+      onPageChange: () => {}
+    });
+  }
+
+  renderTransactionsList(itemsToRender, (id) => {
     deleteTransaction(id);
     refreshView();
   });

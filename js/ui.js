@@ -115,6 +115,97 @@ export function renderTransactionsList(transactions, onDeleteCallback) {
   });
 }
 
+export function renderPagination({ currentPage, totalItems, itemsPerPage, onPageChange }) {
+  const container = document.getElementById('paginationControls');
+  if (!container) return;
+
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  if (totalItems === 0 || totalPages <= 1) {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+
+  container.classList.remove('hidden');
+
+  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+
+  const pages = getVisiblePages(currentPage, totalPages);
+
+  container.innerHTML = `
+    <div class="pagination-info">
+      Menampilkan <strong>${startItem}–${endItem}</strong> dari <strong>${totalItems}</strong> transaksi
+    </div>
+    <div class="pagination-buttons">
+      <button
+        type="button"
+        class="page-btn page-nav"
+        data-page="${currentPage - 1}"
+        ${currentPage === 1 ? 'disabled' : ''}
+        aria-label="Halaman sebelumnya"
+      >
+        ‹ Sebelumnya
+      </button>
+      <div class="page-numbers">
+        ${pages.map(p => {
+          if (p === '...') {
+            return `<span class="page-ellipsis">…</span>`;
+          }
+          const isActive = p === currentPage;
+          return `
+            <button
+              type="button"
+              class="page-btn ${isActive ? 'active' : ''}"
+              data-page="${p}"
+              ${isActive ? 'aria-current="page"' : ''}
+            >
+              ${p}
+            </button>
+          `;
+        }).join('')}
+      </div>
+      <button
+        type="button"
+        class="page-btn page-nav"
+        data-page="${currentPage + 1}"
+        ${currentPage === totalPages ? 'disabled' : ''}
+        aria-label="Halaman berikutnya"
+      >
+        Berikutnya ›
+      </button>
+    </div>
+  `;
+
+  container.querySelectorAll('.page-btn[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const targetPage = parseInt(btn.dataset.page, 10);
+      if (!Number.isNaN(targetPage) && targetPage !== currentPage) {
+        onPageChange(targetPage);
+      }
+    });
+  });
+}
+
+function getVisiblePages(current, total) {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  if (current > 3) pages.push('...');
+
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+
+  if (current < total - 2) pages.push('...');
+  pages.push(total);
+  return pages;
+}
+
 export function populateCategoryDropdown(type) {
   const catSelect = document.getElementById('txCategory');
   const filterCat = document.getElementById('filterCategory');
