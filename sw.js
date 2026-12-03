@@ -4,7 +4,7 @@
  * for static assets and Network-First for HTML.
  */
 
-const CACHE_NAME = "dompetari-v1.1";
+const CACHE_NAME = "dompetari-v1.2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -87,19 +87,24 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-First for everything else (CSS, JS, images, fonts)
+  // Stale-While-Revalidate for everything else (CSS, JS, images, fonts)
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        // Only cache valid responses
-        if (!response || response.status !== 200 || response.type === "error") {
+      const networkFetch = fetch(request)
+        .then((response) => {
+          if (
+            response &&
+            response.status === 200 &&
+            response.type !== "error"
+          ) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return response;
-        }
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        return response;
-      });
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
     }),
   );
 });

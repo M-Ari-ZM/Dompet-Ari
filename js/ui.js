@@ -144,8 +144,9 @@ export function renderPagination({ currentPage, totalItems, itemsPerPage, onPage
         data-page="${currentPage - 1}"
         ${currentPage === 1 ? 'disabled' : ''}
         aria-label="Halaman sebelumnya"
+        title="Halaman sebelumnya"
       >
-        ‹ Sebelumnya
+        ‹
       </button>
       <div class="page-numbers">
         ${pages.map(p => {
@@ -171,8 +172,9 @@ export function renderPagination({ currentPage, totalItems, itemsPerPage, onPage
         data-page="${currentPage + 1}"
         ${currentPage === totalPages ? 'disabled' : ''}
         aria-label="Halaman berikutnya"
+        title="Halaman berikutnya"
       >
-        Berikutnya ›
+        ›
       </button>
     </div>
   `;
