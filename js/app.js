@@ -12,6 +12,7 @@ import {
 
 import {
   getCurrentWeekRange,
+  getPreviousWeekRange,
   formatWeekRangeDisplay,
   isDateWithinRange,
   getWeekOfMonth,
@@ -275,21 +276,98 @@ function getScopedTransactions() {
  * Apply all active date + text filters on top of the mode-scoped data.
  * This is the single source of truth for what the dashboard currently shows.
  */
+function filterByDateCriteria(transactions, { year, month, week, day }) {
+  return transactions.filter(tx => {
+    const txYear  = tx.date?.slice(0, 4);
+    const txMonth = tx.date ? String(parseInt(tx.date.slice(5, 7), 10)) : null;
+    const matchesYear  = year === 'all' || txYear === year;
+    const matchesMonth = month === 'all' || txMonth === month;
+    const matchesWeek  = week === 'all' || getWeekOfMonth(tx.date) === parseInt(week, 10);
+    const matchesDay   = day === 'all' || getDayOfWeek(tx.date) === parseInt(day, 10);
+    return matchesYear && matchesMonth && matchesWeek && matchesDay;
+  });
+}
+
 function getFilteredData() {
   const scopedData = getScopedTransactions();
 
   // In weekly mode there are no extra date filters — return scoped data directly
   if (currentMode === 'weekly') return scopedData;
 
-  return scopedData.filter(tx => {
-    const txYear  = tx.date?.slice(0, 4);
-    const txMonth = tx.date ? String(parseInt(tx.date.slice(5, 7), 10)) : null;
-    const matchesYear  = filterYear === 'all' || txYear === filterYear;
-    const matchesMonth = filterMonth === 'all' || txMonth === filterMonth;
-    const matchesWeek  = filterWeekOfMonth === 'all' || getWeekOfMonth(tx.date) === parseInt(filterWeekOfMonth, 10);
-    const matchesDay   = filterDayOfWeek === 'all' || getDayOfWeek(tx.date) === parseInt(filterDayOfWeek, 10);
-    return matchesYear && matchesMonth && matchesWeek && matchesDay;
+  return filterByDateCriteria(scopedData, {
+    year: filterYear,
+    month: filterMonth,
+    week: filterWeekOfMonth,
+    day: filterDayOfWeek
   });
+}
+
+/**
+ * Get the previous period's transactions and comparison label for percentage badges.
+ * Returns { transactions, label } or null when no comparison period applies.
+ */
+function getPreviousPeriodComparison() {
+  const allTx = getTransactions();
+
+  if (currentMode === 'weekly') {
+    const prevWeek = getPreviousWeekRange();
+    return {
+      transactions: allTx.filter(t => isDateWithinRange(t.date, prevWeek.startStr, prevWeek.endStr)),
+      label: 'dari minggu lalu'
+    };
+  }
+
+  const hasDateFilter = filterYear !== 'all' || filterMonth !== 'all' ||
+                        filterWeekOfMonth !== 'all' || filterDayOfWeek !== 'all';
+  if (!hasDateFilter) return null;
+
+  const prev = {
+    year: filterYear,
+    month: filterMonth,
+    week: filterWeekOfMonth,
+    day: filterDayOfWeek
+  };
+  let label = '';
+
+  if (filterDayOfWeek !== 'all') {
+    const prevDay = (parseInt(filterDayOfWeek, 10) + 6) % 7;
+    prev.day = String(prevDay);
+    label = 'dari hari sebelumnya';
+  } else if (filterWeekOfMonth !== 'all') {
+    const w = parseInt(filterWeekOfMonth, 10);
+    if (w > 1) {
+      prev.week = String(w - 1);
+    } else if (filterMonth !== 'all') {
+      const m = parseInt(filterMonth, 10);
+      prev.week = '4';
+      if (m > 1) {
+        prev.month = String(m - 1);
+      } else {
+        prev.month = '12';
+        if (filterYear !== 'all') prev.year = String(parseInt(filterYear, 10) - 1);
+      }
+    } else {
+      return null;
+    }
+    label = 'dari minggu sebelumnya';
+  } else if (filterMonth !== 'all') {
+    const m = parseInt(filterMonth, 10);
+    if (m > 1) {
+      prev.month = String(m - 1);
+    } else {
+      prev.month = '12';
+      if (filterYear !== 'all') prev.year = String(parseInt(filterYear, 10) - 1);
+    }
+    label = 'dari bulan lalu';
+  } else if (filterYear !== 'all') {
+    prev.year = String(parseInt(filterYear, 10) - 1);
+    label = 'dari tahun lalu';
+  }
+
+  return {
+    transactions: filterByDateCriteria(allTx, prev),
+    label
+  };
 }
 
 /**
@@ -344,8 +422,9 @@ function refreshView() {
     }
   }
 
-  // Update stat totals — use filtered dataset
-  updateStats(dashboardData, currentMode);
+  // Update stat totals — use filtered dataset + previous period comparison
+  const comparison = getPreviousPeriodComparison();
+  updateStats(dashboardData, currentMode, comparison);
 
   // Render Charts — use filtered dataset
   renderCharts(dashboardData, currentMode);

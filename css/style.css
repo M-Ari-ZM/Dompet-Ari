@@ -1299,3 +1299,39 @@ body {
     justify-content: center;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Stat Card Percentage Delta
+   -------------------------------------------------------------------------- */
+.stat-subtext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stat-delta.positive {
+  background: var(--income-muted);
+  color: var(--income);
+}
+
+.stat-delta.negative {
+  background: var(--expense-muted);
+  color: var(--expense);
+}
+
+.stat-delta.neutral {
+  background: var(--bg-raised);
+  color: var(--text-secondary);
+}

@@ -41,6 +41,31 @@ export function getCurrentWeekRange(referenceDate = new Date()) {
   };
 }
 
+export function getPreviousWeekRange(referenceDate = new Date()) {
+  const prevRef = new Date(referenceDate);
+  prevRef.setDate(prevRef.getDate() - 7);
+  return getCurrentWeekRange(prevRef);
+}
+
+/**
+ * Calculate percentage change between current and previous values.
+ * Returns { value: number, direction: 'up' | 'down' | 'neutral' } or null if both are 0.
+ */
+export function calculatePercentageChange(current, previous) {
+  if (previous === 0) {
+    if (current === 0) return null;
+    return {
+      value: 100,
+      direction: current > 0 ? 'up' : 'down'
+    };
+  }
+  const diff = ((current - previous) / Math.abs(previous)) * 100;
+  return {
+    value: Math.abs(diff),
+    direction: diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral'
+  };
+}
+
 /**
  * Format date string (YYYY-MM-DD) to friendly Indonesian date
  * e.g. "2026-10-23" -> "23 Okt 2026"

@@ -2,10 +2,10 @@
  * UI Controller and Rendering Module
  */
 
-import { formatRupiah, formatFriendlyDate } from './utils.js';
+import { formatRupiah, formatFriendlyDate, calculatePercentageChange } from './utils.js';
 import { CATEGORIES } from './storage.js';
 
-export function updateStats(transactions, mode) {
+function summarizeTransactions(transactions) {
   let income = 0;
   let expense = 0;
   let incomeCount = 0;
@@ -22,7 +22,32 @@ export function updateStats(transactions, mode) {
     }
   });
 
-  const balance = income - expense;
+  return { income, expense, balance: income - expense, incomeCount, expenseCount };
+}
+
+function formatDeltaBadge(current, previous, label, invertColors = false) {
+  const change = calculatePercentageChange(current, previous);
+  if (!change) return '';
+
+  const formattedVal = Number.isInteger(change.value)
+    ? String(change.value)
+    : change.value.toFixed(1).replace('.', ',');
+
+  if (change.direction === 'neutral') {
+    return `<span class="stat-delta neutral">0% ${label}</span>`;
+  }
+
+  const isUp = change.direction === 'up';
+  const arrow = isUp ? '▲' : '▼';
+  const sign = isUp ? '+' : '-';
+  const isPositive = invertColors ? !isUp : isUp;
+  const toneClass = isPositive ? 'positive' : 'negative';
+
+  return `<span class="stat-delta ${toneClass}">${arrow} ${sign}${formattedVal}% ${label}</span>`;
+}
+
+export function updateStats(transactions, mode, comparison = null) {
+  const { income, expense, balance, incomeCount, expenseCount } = summarizeTransactions(transactions);
 
   const elBalance = document.getElementById('totalBalance');
   const elIncome = document.getElementById('totalIncome');
@@ -36,10 +61,26 @@ export function updateStats(transactions, mode) {
   if (elIncome) elIncome.textContent = formatRupiah(income);
   if (elExpense) elExpense.textContent = formatRupiah(expense);
 
-  if (elIncomeCount) elIncomeCount.textContent = `${incomeCount} transaksi masuk`;
-  if (elExpenseCount) elExpenseCount.textContent = `${expenseCount} transaksi keluar`;
+  let balanceDelta = '';
+  let incomeDelta = '';
+  let expenseDelta = '';
+
+  if (comparison) {
+    const prev = summarizeTransactions(comparison.transactions);
+    balanceDelta = formatDeltaBadge(balance, prev.balance, comparison.label, false);
+    incomeDelta = formatDeltaBadge(income, prev.income, comparison.label, false);
+    expenseDelta = formatDeltaBadge(expense, prev.expense, comparison.label, true);
+  }
+
+  if (elIncomeCount) {
+    elIncomeCount.innerHTML = `<span>${incomeCount} transaksi masuk</span>${incomeDelta}`;
+  }
+  if (elExpenseCount) {
+    elExpenseCount.innerHTML = `<span>${expenseCount} transaksi keluar</span>${expenseDelta}`;
+  }
   if (elBalanceSub) {
-    elBalanceSub.textContent = mode === 'weekly' ? 'Saldo periode minggu ini' : 'Akumulasi seluruh transaksi';
+    const baseText = mode === 'weekly' ? 'Saldo periode minggu ini' : 'Akumulasi seluruh transaksi';
+    elBalanceSub.innerHTML = `<span>${baseText}</span>${balanceDelta}`;
   }
 }
 
