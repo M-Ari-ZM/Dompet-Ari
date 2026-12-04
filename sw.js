@@ -4,7 +4,7 @@
  * for static assets and Network-First for HTML.
  */
 
-const CACHE_NAME = "dompetari-v1.8";
+const CACHE_NAME = "dompetari-v1.9";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
