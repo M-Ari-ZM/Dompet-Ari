@@ -1372,10 +1372,13 @@ body {
   max-width: 460px;
   width: 94%;
   max-height: 90vh;
-  padding: 10px 22px 20px 22px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border-light) transparent;
+}
+
+.cal-modal-body {
+  gap: 0;
 }
 
 .calendar-modal-content::-webkit-scrollbar,
@@ -1660,8 +1663,8 @@ body {
     display: none;
   }
 
-  .calendar-modal-content {
-    padding: 10px 14px 16px 14px;
+  .cal-modal-body {
+    padding: 14px;
   }
 
   .cal-month-title {
