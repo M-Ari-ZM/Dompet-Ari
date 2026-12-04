@@ -1291,6 +1291,44 @@ body {
 }
 
 @media (max-width: 600px) {
+  .transactions-section .card-header {
+    align-items: center;
+  }
+
+  .list-title-block {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .transactions-section .filter-controls {
+    display: contents;
+  }
+
+  .transactions-section .search-box,
+  .transactions-section .filter-controls .select-control {
+    order: 3;
+    width: 100%;
+  }
+
+  .btn-calendar {
+    order: 2;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .btn-calendar svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .btn-calendar-label {
+    display: none;
+  }
+
   .pagination-controls {
     flex-direction: column;
     align-items: center;
@@ -1299,6 +1337,34 @@ body {
 
   .pagination-buttons {
     justify-content: center;
+  }
+
+  .calendar-modal-content {
+    padding: 16px 14px;
+  }
+
+  .cal-month-title {
+    min-width: 110px;
+    font-size: 0.94rem;
+  }
+
+  .cal-grid {
+    gap: 2px;
+  }
+
+  .cal-day {
+    padding: 1px;
+  }
+
+  .cal-day-ring {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cal-day-inner {
+    width: 24px;
+    height: 24px;
+    font-size: 0.76rem;
   }
 }
 
