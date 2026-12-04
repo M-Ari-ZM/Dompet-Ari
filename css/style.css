@@ -1196,7 +1196,6 @@ body {
   }
 }
 
-
 /* --------------------------------------------------------------------------
    Pagination Controls
    -------------------------------------------------------------------------- */
@@ -1253,7 +1252,10 @@ body {
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease);
+  transition:
+    background 0.18s var(--ease),
+    border-color 0.18s var(--ease),
+    color 0.18s var(--ease);
 }
 
 .page-btn.page-nav {
@@ -1300,7 +1302,6 @@ body {
   }
 }
 
-
 /* --------------------------------------------------------------------------
    Stat Card Percentage Delta
    -------------------------------------------------------------------------- */
@@ -1336,7 +1337,6 @@ body {
   color: var(--text-secondary);
 }
 
-
 /* --------------------------------------------------------------------------
    Calendar Button & Modal
    -------------------------------------------------------------------------- */
@@ -1352,15 +1352,40 @@ body {
   max-width: 460px;
   width: 94%;
   max-height: 90vh;
+  padding: 10px 22px 20px 22px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
+}
+
+.calendar-modal-content::-webkit-scrollbar,
+.cal-details-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.calendar-modal-content::-webkit-scrollbar-track,
+.cal-details-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.calendar-modal-content::-webkit-scrollbar-thumb,
+.cal-details-list::-webkit-scrollbar-thumb {
+  background: var(--border-light);
+  border-radius: 999px;
+}
+
+.calendar-modal-content::-webkit-scrollbar-thumb:hover,
+.cal-details-list::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
 }
 
 .cal-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-top: 14px;
+  margin-bottom: 14px;
 }
 
 .cal-nav {
@@ -1450,20 +1475,30 @@ body {
 }
 
 .cal-day-ring {
-  width: 36px;
-  height: 36px;
+  position: relative;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  padding: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
-  transition: box-shadow 0.15s var(--ease);
+  transition: transform 0.15s var(--ease);
+}
+
+.cal-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .cal-day-inner {
-  width: 100%;
-  height: 100%;
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -1483,8 +1518,10 @@ body {
   background: var(--accent-muted);
 }
 
-.cal-day.is-selected .cal-day-ring {
-  box-shadow: 0 0 0 2px var(--accent);
+.cal-day.is-selected .cal-day-inner {
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
 .cal-day-details {
@@ -1529,7 +1566,10 @@ body {
   flex-direction: column;
   gap: 8px;
   max-height: 200px;
+  padding-right: 4px;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-light) transparent;
 }
 
 .cal-tx-row {

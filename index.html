@@ -30,8 +30,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="DompetAri" />
     <meta name="msapplication-TileColor" content="#5b8af0" />
-    <link rel="apple-touch-icon" sizes="192x192" href="public/icons/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="512x512" href="public/icons/icon-512.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="192x192"
+      href="public/icons/icon-192.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="512x512"
+      href="public/icons/icon-512.png"
+    />
   </head>
   <body>
     <div class="app-container">
@@ -410,7 +418,11 @@
             <div id="transactionsList" class="transactions-list">
               <!-- Dynamically populated -->
             </div>
-            <div id="paginationControls" class="pagination-controls hidden" aria-label="Navigasi halaman transaksi"></div>
+            <div
+              id="paginationControls"
+              class="pagination-controls hidden"
+              aria-label="Navigasi halaman transaksi"
+            ></div>
           </div>
         </section>
       </main>
@@ -526,26 +538,59 @@
       </div>
 
       <!-- Calendar Modal -->
-      <div id="calendarModal" class="modal-overlay">
-        <div class="modal-box calendar-modal-content" role="dialog" aria-modal="true" aria-label="Kalender Transaksi">
+      <div id="calendarModal" class="modal-overlay hidden" aria-hidden="true">
+        <div
+          class="modal-box calendar-modal-content"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kalender Transaksi"
+        >
           <div class="modal-header">
             <h3>Kalender Transaksi</h3>
-            <button id="btnCloseCalendar" class="btn-close" aria-label="Tutup Kalender">
+            <button
+              id="btnCloseCalendar"
+              class="btn-close"
+              aria-label="Tutup Kalender"
+            >
               &times;
             </button>
           </div>
           <div class="cal-toolbar">
             <div class="cal-nav">
-              <button type="button" id="btnCalPrev" class="page-btn page-nav" aria-label="Bulan sebelumnya">‹</button>
+              <button
+                type="button"
+                id="btnCalPrev"
+                class="page-btn page-nav"
+                aria-label="Bulan sebelumnya"
+              >
+                ‹
+              </button>
               <h4 id="calMonthTitle" class="cal-month-title"></h4>
-              <button type="button" id="btnCalNext" class="page-btn page-nav" aria-label="Bulan berikutnya">›</button>
+              <button
+                type="button"
+                id="btnCalNext"
+                class="page-btn page-nav"
+                aria-label="Bulan berikutnya"
+              >
+                ›
+              </button>
             </div>
-            <button type="button" id="btnCalToday" class="btn-secondary btn-cal-today">Hari Ini</button>
+            <button
+              type="button"
+              id="btnCalToday"
+              class="btn-secondary btn-cal-today"
+            >
+              Hari Ini
+            </button>
           </div>
 
           <div class="cal-legend">
-            <span class="cal-legend-item"><span class="cal-dot income"></span> Pemasukan</span>
-            <span class="cal-legend-item"><span class="cal-dot expense"></span> Pengeluaran</span>
+            <span class="cal-legend-item"
+              ><span class="cal-dot income"></span> Pemasukan</span
+            >
+            <span class="cal-legend-item"
+              ><span class="cal-dot expense"></span> Pengeluaran</span
+            >
           </div>
 
           <div id="calGrid" class="cal-grid"></div>

@@ -38,11 +38,15 @@ export function initCalendar({ getTransactions }) {
     calYear = now.getFullYear();
     calMonth = now.getMonth();
     selectedDateStr = toLocalDateStr(now);
-    modal.classList.add('active');
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
     renderCalendar();
   });
 
-  const closeModal = () => modal.classList.remove('active');
+  const closeModal = () => {
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+  };
 
   if (btnClose) btnClose.addEventListener('click', closeModal);
   modal.addEventListener('click', (e) => {
@@ -144,19 +148,51 @@ function renderCalendar() {
     const isToday = dateStr === todayStr;
     const isSelected = dateStr === selectedDateStr;
 
-    let ringStyle = '';
+    let ringSvg = '';
     let hasDataClass = '';
 
     if (data && (data.income > 0 || data.expense > 0)) {
       hasDataClass = 'has-data';
+      const r = 19;
+      const c = 2 * Math.PI * r; // ~119.38
       const total = data.income + data.expense;
-      const incomePct = (data.income / total) * 100;
+
       if (data.income > 0 && data.expense === 0) {
-        ringStyle = `background: var(--income);`;
+        ringSvg = `
+          <svg class="cal-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--income)" stroke-width="3.5" />
+          </svg>
+        `;
       } else if (data.expense > 0 && data.income === 0) {
-        ringStyle = `background: var(--expense);`;
+        ringSvg = `
+          <svg class="cal-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--expense)" stroke-width="3.5" />
+          </svg>
+        `;
       } else {
-        ringStyle = `background: conic-gradient(var(--income) 0% ${incomePct.toFixed(1)}%, var(--expense) ${incomePct.toFixed(1)}% 100%);`;
+        const gap = 7; // Space for rounded caps + visible separation
+        const usable = c - gap * 2;
+        const incomeLen = Math.max(4, (data.income / total) * usable);
+        const expenseLen = Math.max(4, usable - incomeLen);
+        const expenseOffset = -(incomeLen + gap);
+
+        ringSvg = `
+          <svg class="cal-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+            <circle
+              cx="22" cy="22" r="${r}" fill="none"
+              stroke="var(--income)" stroke-width="3.5" stroke-linecap="round"
+              stroke-dasharray="${incomeLen.toFixed(2)} ${c.toFixed(2)}"
+              transform="rotate(-90 22 22)"
+            />
+            <circle
+              cx="22" cy="22" r="${r}" fill="none"
+              stroke="var(--expense)" stroke-width="3.5" stroke-linecap="round"
+              stroke-dasharray="${expenseLen.toFixed(2)} ${c.toFixed(2)}"
+              stroke-dashoffset="${expenseOffset.toFixed(2)}"
+              transform="rotate(-90 22 22)"
+            />
+          </svg>
+        `;
       }
     }
 
@@ -167,7 +203,8 @@ function renderCalendar() {
         data-date="${dateStr}"
         aria-label="Tanggal ${day} ${MONTH_NAMES[calMonth]} ${calYear}"
       >
-        <span class="cal-day-ring" style="${ringStyle}">
+        <span class="cal-day-ring">
+          ${ringSvg}
           <span class="cal-day-inner">${day}</span>
         </span>
       </button>

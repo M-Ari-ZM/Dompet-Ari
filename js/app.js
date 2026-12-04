@@ -204,6 +204,7 @@ function setupEventListeners() {
 
   // Reset weekly button
   const btnReset = document.getElementById('btnResetWeeklyData');
+  const btnCalendar = document.getElementById('btnOpenCalendar');
   btnReset.addEventListener('click', () => {
     const week = getCurrentWeekRange();
     const allTx = getTransactions();
@@ -379,6 +380,7 @@ function refreshView() {
   const badge = document.getElementById('periodBadge');
   const datesText = document.getElementById('periodDatesText');
   const btnReset = document.getElementById('btnResetWeeklyData');
+  const btnCalendar = document.getElementById('btnOpenCalendar');
   const listTitle = document.getElementById('listSectionTitle');
   const listSubtitle = document.getElementById('listSectionSubtitle');
   const flowSubtitle = document.getElementById('flowChartSubtitle');
@@ -392,6 +394,7 @@ function refreshView() {
     badge.className = 'badge';
     datesText.textContent = formatWeekRangeDisplay(week.start, week.end);
     btnReset.style.display = 'inline-flex';
+    if (btnCalendar) btnCalendar.style.display = 'none';
     listTitle.textContent = 'Daftar Transaksi Minggu Ini';
     listSubtitle.textContent = 'Transaksi yang tercatat dalam siklus mingguan aktif';
     flowSubtitle.textContent = 'Arus Kas Harian (Senin - Minggu)';
@@ -404,6 +407,7 @@ function refreshView() {
       ? `Menampilkan ${dashboardData.length} transaksi sesuai filter`
       : 'Riwayat Lengkap Keuangan';
     btnReset.style.display = 'none';
+    if (btnCalendar) btnCalendar.style.display = 'inline-flex';
     listTitle.textContent = 'Semua Riwayat Transaksi';
     listSubtitle.textContent = hasDateFilter
       ? 'Hasil filter periode yang dipilih'
