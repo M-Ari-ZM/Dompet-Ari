@@ -29,6 +29,7 @@ import {
 
 import { renderCharts } from './charts.js';
 import { registerServiceWorker } from './pwa.js';
+import { initCalendar } from './calendar.js';
 
 // Application State
 let currentMode = 'weekly'; // 'weekly' or 'all'
@@ -98,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initApp() {
   registerServiceWorker();
   setupEventListeners();
+  initCalendar({ getTransactions });
   populateCategoryDropdown('income');
   // Set default date input to today (local timezone)
   const dateInput = document.getElementById('txDate');

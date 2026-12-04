@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
   "./js/charts.js",
   "./js/storage.js",
   "./js/utils.js",
+  "./js/calendar.js",
   "./public/logo-tr.png",
   "./manifest.json",
   "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
