@@ -121,7 +121,7 @@ function renderCalendar() {
 
   const transactions = getTransactionsFn();
   const dateMap = groupTransactionsByDate(transactions);
-  const todayStr = toLocalDateStr(new Date());
+  const todayStr = toLocalDateString(new Date());
 
   const firstDay = new Date(calYear, calMonth, 1);
   // Convert JS Sunday=0..Saturday=6 to Monday=0..Sunday=6
