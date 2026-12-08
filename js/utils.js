@@ -92,7 +92,7 @@ export function formatWeekRangeDisplay(start, end) {
 /**
  * Format a local Date object to 'YYYY-MM-DD' string without UTC conversion
  */
-function toLocalDateString(date) {
+export function toLocalDateString(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');

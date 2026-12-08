@@ -17,7 +17,8 @@ import {
   isDateWithinRange,
   getWeekOfMonth,
   getDayOfWeek,
-  extractYears
+  extractYears,
+  toLocalDateString
 } from './utils.js';
 
 import {
@@ -44,16 +45,6 @@ let filterDayOfWeek = 'all';
 // Pagination state (active in 'all' mode)
 let currentPage = 1;
 const ITEMS_PER_PAGE = 10;
-
-/**
- * Returns today's date as 'YYYY-MM-DD' string in LOCAL timezone (avoids UTC off-by-one)
- */
-function getLocalDateString(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 /**
  * Reset all list filters to their default (all) state.
@@ -104,7 +95,7 @@ function initApp() {
   // Set default date input to today (local timezone)
   const dateInput = document.getElementById('txDate');
   if (dateInput) {
-    dateInput.value = getLocalDateString();
+    dateInput.value = toLocalDateString();
   }
   refreshView();
 }
@@ -154,7 +145,7 @@ function setupEventListeners() {
     modal.setAttribute('aria-hidden', 'true');
     txForm.reset();
     populateCategoryDropdown('income');
-    document.getElementById('txDate').value = getLocalDateString();
+    document.getElementById('txDate').value = toLocalDateString();
   };
 
   btnOpenModal.addEventListener('click', openModal);

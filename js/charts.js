@@ -3,6 +3,8 @@
  * Manages Chart.js instances for Cash Flow comparison and Category breakdown
  */
 
+import { CATEGORIES } from './storage.js';
+
 let flowChartInstance = null;
 let categoryChartInstance = null;
 
@@ -167,15 +169,9 @@ function renderCategoryChart(transactions) {
     catSums[t.category] = (catSums[t.category] || 0) + Number(t.amount);
   });
 
-  const categoryNames = {
-    makan: 'Makanan & Minuman',
-    transport: 'Transportasi',
-    tagihan: 'Tagihan & WiFi',
-    belanja: 'Kebutuhan Harian',
-    hiburan: 'Hiburan',
-    kesehatan: 'Kesehatan',
-    lainnya_ex: 'Lain-lain'
-  };
+  const categoryNames = Object.fromEntries(
+    CATEGORIES.expense.map(c => [c.id, c.label])
+  );
 
   const labels = Object.keys(catSums).map(k => categoryNames[k] || k);
   const dataValues = Object.values(catSums);

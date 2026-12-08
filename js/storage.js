@@ -3,6 +3,8 @@
  * Handles persistence to localStorage, default data seeding, and CRUD operations.
  */
 
+import { toLocalDateString } from './utils.js';
+
 const STORAGE_KEY = 'kelola_uang_transactions';
 
 // Default categories
@@ -29,10 +31,7 @@ export const CATEGORIES = {
 function localDateStr(daysAgo = 0) {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+  return toLocalDateString(d);
 }
 
 // Initial dummy sample transactions for pleasant first experience

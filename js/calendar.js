@@ -3,7 +3,7 @@
  * Renders an interactive monthly calendar with income/expense ratio rings.
  */
 
-import { formatRupiah, formatFriendlyDate } from './utils.js';
+import { formatRupiah, formatFriendlyDate, toLocalDateString } from './utils.js';
 import { CATEGORIES } from './storage.js';
 
 const MONTH_NAMES = [
@@ -37,7 +37,7 @@ export function initCalendar({ getTransactions }) {
     const now = new Date();
     calYear = now.getFullYear();
     calMonth = now.getMonth();
-    selectedDateStr = toLocalDateStr(now);
+    selectedDateStr = toLocalDateString(now);
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
     renderCalendar();
@@ -82,17 +82,10 @@ export function initCalendar({ getTransactions }) {
       const now = new Date();
       calYear = now.getFullYear();
       calMonth = now.getMonth();
-      selectedDateStr = toLocalDateStr(now);
+      selectedDateStr = toLocalDateString(now);
       renderCalendar();
     });
   }
-}
-
-function toLocalDateStr(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
 }
 
 /**
