@@ -107,13 +107,16 @@ export function isDateWithinRange(dateStr, startStr, endStr) {
 }
 
 /**
- * Get the week-of-month (1–5) for a given YYYY-MM-DD string.
- * Week 1 = days 1–7, Week 2 = days 8–14, etc.
+ * Get the week-of-month (1–5) for a given YYYY-MM-DD string
+ * using Monday-to-Sunday calendar weeks (consistent with getCurrentWeekRange).
  */
 export function getWeekOfMonth(dateStr) {
   if (!dateStr) return null;
-  const day = parseInt(dateStr.split('-')[2], 10);
-  return Math.ceil(day / 7);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const firstOfMonth = new Date(y, m - 1, 1);
+  // Convert JS Sunday=0..Saturday=6 to Monday=0..Sunday=6
+  const firstDayOffset = (firstOfMonth.getDay() + 6) % 7;
+  return Math.ceil((d + firstDayOffset) / 7);
 }
 
 /**
